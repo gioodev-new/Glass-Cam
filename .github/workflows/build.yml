@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Susun folder
+        run: |
+          mkdir -p app/src/main/java/com/glasscam/gioo app/src/main/res/drawable
+          mv build.gradle.kts app/
+          mv AndroidManifest.xml app/src/main/
+          mv MainActivity.kt Screens.kt app/src/main/java/com/glasscam/gioo/
+          mv ic.xml app/src/main/res/drawable/
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: "8.9"}
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: GlassCam-apk, path: app/build/outputs/apk/debug/*.apk}
